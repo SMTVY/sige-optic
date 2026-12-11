@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Нурбек Омурзаков — SiGe Optical I/O</title>
+<style>
+:root{--e:cubic-bezier(.16,1,.3,1);--mono:ui-monospace,'JetBrains Mono','Fira Code',Menlo,Consolas,monospace;--mu:#8A94A6}
+*{box-sizing:border-box;margin:0}
+html{font-size:max(13px,1.7vh)}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#03050A;color:#F5F7FA;font-family:'Inter','SF Pro Display','Segoe UI',system-ui,-apple-system,sans-serif;transition:background-color .9s}
+.au{position:fixed;width:62vmax;height:62vmax;border-radius:50%;filter:blur(140px);opacity:.34;translate:-50% -50%;left:20%;top:30%;background:#00F0FF;transition:left 2.2s var(--e),top 2.2s var(--e),background-color 1.4s;animation:br 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes br{to{scale:1.18}}
+.grid{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/96px 96px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/96px 96px,linear-gradient(rgba(255,255,255,.065) 1px,transparent 1px) 0 0/480px 480px,linear-gradient(90deg,rgba(255,255,255,.065) 1px,transparent 1px) 0 0/480px 480px}
+.noise{position:fixed;inset:0;z-index:60;opacity:.035;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.cr{position:fixed;z-index:8;font:.6rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.34);pointer-events:none}
+.cm{position:fixed;z-index:8;width:16px;height:16px;border:0 solid rgba(255,255,255,.35);pointer-events:none}
+#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:1.7vh 2.2vw}
+.logo{font:700 .85rem var(--mono);letter-spacing:.14em}.tabs{display:flex;gap:.4rem}
+.tabs button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#cbd5e1;border-radius:99px;padding:.28rem .8rem;font:600 .78rem var(--mono);cursor:pointer;transition:.4s var(--e)}
+.tabs button.on{background:#fff;color:#000;border-color:#fff}
+#pgw{position:fixed;top:0;left:0;right:0;height:3px;z-index:10}#pg{height:100%;background:linear-gradient(90deg,#00F0FF,#9D4EDD,#F59E0B);transition:width .9s var(--e)}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:1.5vh 2.2vw;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+footer span{font:.7rem var(--mono);letter-spacing:.12em;color:var(--mu);text-transform:uppercase}
+.b{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:.5rem 1.1rem;font:600 .92rem inherit;font-family:inherit;cursor:pointer;transition:background .3s,transform .25s var(--e),box-shadow .3s}
+.b:hover,.b:focus-visible{background:rgba(255,255,255,.17);outline:none;box-shadow:0 0 24px rgba(255,255,255,.12)}.b:active{transform:scale(.94)!important}
+.b.pri{background:#fff;color:#000;font-weight:700}
+.slide{position:fixed;inset:0;z-index:5;padding:8vh 3vw 9vh;display:flex;flex-direction:column;justify-content:center;gap:1.8vh;visibility:hidden;opacity:0;transition:opacity .7s var(--e),visibility .7s}
+.slide.on{visibility:visible;opacity:1}
+.mo{font:600 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.ti{font-weight:800;letter-spacing:-.04em;line-height:1.04;clip-path:inset(0 0 100% 0)}
+.on .ti{animation:ti 1.2s var(--e) forwards;animation-delay:calc(var(--i,0)*.12s + .1s)}
+@keyframes ti{from{clip-path:inset(0 0 100% 0);transform:translateY(45%)}to{clip-path:inset(0 0 -25% 0);transform:none}}
+h1.ti{font-size:5.2rem}h2.ti{font-size:2.3rem}
+.rv{opacity:0}.on .rv{opacity:1;animation:rv 1.2s var(--e) backwards;animation-delay:calc(var(--i,0)*.1s + .25s)}
+@keyframes rv{from{opacity:0;transform:translateY(46px) scale(.96)}}
+p{font-size:.95rem;line-height:1.5;color:#c9d1dd}.big{font:800 2.6rem/1 var(--mono);letter-spacing:-.04em}
+.cd{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:1.1rem;padding:1.5vh 1.1vw;backdrop-filter:blur(18px);min-width:0;transition:transform .35s var(--e)}
+.cd:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),var(--c,#fff),transparent 65%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
+.cd:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c,#fff) 13%,transparent),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.cd:hover:before,.cd:hover:after{opacity:1}
+.cd h3{font-size:1.08rem;font-weight:700;letter-spacing:-.02em;margin:.4rem 0 .35rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}
+.sv{height:11vh;width:100%}.hot{background:linear-gradient(90deg,#FF8A00,#FF2A54);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pu{animation:pu 1.2s ease-in-out infinite alternate}@keyframes pu{to{opacity:.3}}
+.sm{animation:sm 3s ease-in infinite}.sm:nth-child(2n){animation-delay:1s}@keyframes sm{from{transform:translateY(0);opacity:.8}to{transform:translateY(-60px) scale(2.2);opacity:0}}
+/* s1 */
+.s1{display:grid;grid-template-columns:32% 1fr;gap:3vw;align-items:center}
+.pf{position:relative;width:min(88%,40vh);aspect-ratio:1;margin:0 auto;cursor:pointer;display:block}
+.limb{position:absolute;inset:-11%;width:122%;height:122%;animation:spn 40s linear infinite}.limb2{animation-duration:26s;animation-direction:reverse;inset:-5%;width:110%;height:110%}@keyframes spn{to{transform:rotate(360deg)}}
+.fi{position:absolute;inset:0;border-radius:1.6rem;background:#07101c;border:1px solid rgba(0,240,255,.5);overflow:hidden;display:grid;place-items:center;text-align:center;padding:1.4rem;color:var(--mu);font-size:.95rem;box-shadow:0 0 50px rgba(0,240,255,.18)}.fi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stt{position:absolute;left:50%;bottom:-8%;translate:-50% 0;white-space:nowrap;z-index:2;background:#03050A;border:1px solid rgba(0,240,255,.6);border-radius:99px;padding:.25rem .8rem;font:700 .68rem var(--mono);letter-spacing:.12em;color:#00F0FF}.stt i{display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:#FF2A54;margin-right:.4rem;animation:pu .9s infinite alternate}
+.q{border-left:4px solid #00F0FF;margin:1.6vh 0;padding:1.6vh 1.3vw;border-radius:0 1.1rem 1.1rem 0}.q p{font-size:1.02rem;color:#eef3f8}
+.ic{font:700 .8rem var(--mono);color:var(--c)}
+/* s2 */
+.mon{display:grid;grid-template-columns:1.15fr 1fr;gap:2vw;align-items:center}
+.row{display:grid;grid-template-columns:7.5rem 1fr 4rem;gap:.8rem;align-items:center;margin:.7vh 0}.row b{font:700 1.3rem var(--mono);text-align:right}
+.trk{height:1.5vh;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden}.trk i{display:block;height:100%;width:0;border-radius:9px;transition:width 1.8s var(--e) .5s}
+.on .t1{width:30%;background:#10B981}.on .t2{width:70%;background:linear-gradient(90deg,#FF8A00,#FF2A54)}
+/* s3 */
+.s3 svg#s3svg{width:100%;height:auto;max-height:25vh}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:1.4vw;align-items:center}.vs .cd{text-align:center}.vs .big{font-size:2.3rem}
+/* s4 */
+.s4{gap:1vh;padding-top:7.5vh}.s4 h2.ti{font-size:1.7rem}
+.ctl{display:flex;gap:1.6vw;flex-wrap:wrap;align-items:center}.ctl small{font:600 .68rem var(--mono);letter-spacing:.14em;color:var(--mu);text-transform:uppercase;margin-right:.5rem}.ctl .g{display:flex;align-items:center}
+.seg{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:3px;gap:2px}.seg .b{border:0;background:transparent;border-radius:9px;padding:.32rem .8rem;font:600 .82rem var(--mono)}.seg .b.on{background:#fff;color:#000}
+.zone{display:flex;gap:1.4vw;flex:1;min-height:0}.zone canvas{flex:55;width:55%;height:100%;object-fit:contain;border-radius:1.1rem;border:1px solid rgba(255,255,255,.1);background:#04070F}
+.pan{flex:45;position:relative;min-width:0}.tel,.chart{position:absolute;inset:0;display:flex;flex-direction:column;gap:1vh;transition:opacity .8s var(--e),transform .8s var(--e)}
+.chart{opacity:0;transform:scale(.92);pointer-events:none}.done .chart{opacity:1;transform:none}.done .tel{opacity:0;transform:scale(1.08)}
+.tc .big{font-size:1.9rem}.tc.p{--c:#00F0FF}.tc.p .big{color:#00F0FF}.tc.c{--c:#FF3B30}.tc.c .big{color:#FF3B30}
+.tr{display:flex;justify-content:space-between;gap:.6rem;font:.82rem var(--mono);color:#cbd5e1;margin-top:.5rem}
+.bx{transform:scaleX(0);transform-box:fill-box;transform-origin:left;transition:transform 1.6s var(--e) calc(var(--d)*.15s + .3s)}.done .bx{transform:scaleX(1)}
+.vd{border:1px solid #00F0FF;border-radius:1.1rem;padding:1.2vh 1vw;font-weight:800;font-size:1.15rem;line-height:1.3;text-align:center;box-shadow:0 0 36px rgba(0,240,255,.3);letter-spacing:-.02em}
+/* s5 */
+.arm{display:grid;grid-template-columns:1.5fr 1fr;gap:1.6vw;align-items:center}.flow{display:flex;flex-direction:column;gap:.7vh}.flow span{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);border-radius:.7rem;padding:.5vh .8vw;font:600 .82rem var(--mono);display:flex;justify-content:space-between}
+.mk{display:grid;grid-template-columns:5.5rem 1fr;gap:.8rem;align-items:center}.mk svg{width:100%}.mr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.08);padding:.5vh 0;font-size:.85rem;color:#c9d1dd}.mr b{font:800 1.15rem var(--mono);color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}.chips span{border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:.25rem .7rem;font-size:.8rem}
+/* s6 */
+.s6{justify-content:flex-start}.s6 h2{position:relative;z-index:3;text-align:center}#ic{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.k{position:absolute;width:26vw;z-index:3;opacity:0}.k1{right:3vw;top:18vh;--tx:-34vw;--ty:26vh}.k3{right:3vw;bottom:12vh;--tx:-34vw;--ty:-22vh}.k2{left:3vw;top:18vh;--tx:34vw;--ty:26vh}.k4{left:3vw;bottom:12vh;--tx:34vw;--ty:-22vh}.s6 .k{width:28vw}.s6 .k .cd{border-left:4px solid var(--c);padding:1.6vh 1.2vw}.s6 .k p{font-size:1rem;line-height:1.45;color:#e8edf5}.s6 .k p b{color:var(--c);font-weight:700}.s6 .k h3{font-size:1.3rem;line-height:1.15;margin:.3rem 0 .5rem}.st6{font:800 2.2rem/1 var(--mono);letter-spacing:-.04em;color:var(--c);text-shadow:0 0 28px var(--c);margin-top:.5rem}
+.boom .k{animation:kf 1.5s var(--e) forwards;animation-delay:calc(var(--i)*.16s + .2s)}@keyframes kf{from{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.05)}to{opacity:1;transform:none}}
+.boom .k .cd{animation:flt 7s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-1.7s)}@keyframes flt{from{transform:translate(0,0)}to{transform:translate(5px,-9px)}}
+#imp{position:absolute;left:50%;bottom:10vh;translate:-50% 0;z-index:4}
+/* s7 */
+.s7{align-items:center;text-align:center;justify-content:center;gap:2.4vh}.s7 h1.ti{font-size:6.2rem}.sc{padding:2vh 2.4vw}
+@media(max-width:900px){.s1,.mon,.arm,.g3,.g4,.vs{grid-template-columns:1fr}.slide{overflow:auto}.k{position:static;width:auto;opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+.tabs button{width:2.6rem;height:.38rem;padding:0;font-size:0;border-radius:3px}.tabs button.on{width:4rem}.hd{display:flex;align-items:center;gap:1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1vh .8vw}.kv{display:flex;justify-content:space-between;align-items:baseline;font:700 .95rem var(--mono);margin-top:.4vh}.kv span{font-weight:500;color:var(--mu);font-size:.75rem}.kv.c{color:#FF3B30}.kv.p{color:#00F0FF}.fm{font-size:.62rem;line-height:1.5;letter-spacing:.06em;text-transform:none;color:#cbd5e1}
+.chart svg{width:100%;flex:1;min-height:0}.tel .cd{padding:1vh .8vw}
+.eqov{position:absolute;inset:0;z-index:5;background:rgba(4,7,15,.97);border:1px solid rgba(255,255,255,.16);border-radius:1.1rem;padding:1.2vh 1vw;font:.7rem/1.5 var(--mono);color:#dbe4ee;display:none;overflow:hidden}.pan.eqon .eqov{display:block}
+
+:root{--ac:#00F0FF}
+html,body{font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}::selection{background:var(--ac);color:#000}
+h1,h2{text-wrap:balance}p{text-wrap:pretty}
+.slide{transform:translateX(calc(var(--dir,1)*5vw));transition:opacity .7s var(--e),transform .8s var(--e),visibility .7s}
+.slide.on{transform:none}
+#spot{position:fixed;left:0;top:0;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 16%,transparent),transparent 65%);mix-blend-mode:screen;transform:translate(40vw,30vh);transition:background .8s}
+.gn{position:absolute;right:2.5vw;bottom:5vh;z-index:-1;font:800 30vh/1 var(--mono);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.075);pointer-events:none;opacity:0;transform:translateX(60px)}
+.on .gn{opacity:1;transform:none;transition:opacity 1.6s var(--e) .3s,transform 1.6s var(--e) .3s}
+.slide>.mo:first-child:before{content:"";display:inline-block;width:2.4rem;height:1px;background:var(--ac);margin-right:.8rem;vertical-align:middle;box-shadow:0 0 10px var(--ac)}
+.ic:before{content:"";display:inline-block;width:.42rem;height:.42rem;border-radius:50%;background:var(--c,var(--ac));margin-right:.5rem;box-shadow:0 0 10px var(--c,var(--ac));vertical-align:middle}
+.cd{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 60px -28px rgba(0,0,0,.75)}.cd:not(.tl):not(.k .cd):hover{transform:translateY(-3px)}
+.cd{background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.018) 55%,rgba(255,255,255,.03))}
+#pg{background:linear-gradient(90deg,var(--ac),#9D4EDD,#F59E0B);box-shadow:0 0 14px var(--ac)}
+.tabs button.on{box-shadow:0 0 14px var(--ac);background:var(--ac)}.tabs button:hover{transform:scaleY(1.8);background:#fff}
+#sname{position:fixed;top:4.6vh;left:50%;translate:-50% 0;z-index:9;font:600 .66rem var(--mono);letter-spacing:.2em;color:var(--ac);text-transform:uppercase;transition:opacity .4s}
+.b.pri{position:relative;overflow:hidden;box-shadow:0 8px 30px -10px var(--ac)}.b.pri:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(120,120,120,.45) 50%,transparent 70%);transform:translateX(-130%)}.b.pri:hover:before{transform:translateX(130%);transition:transform .9s var(--e)}
+.rule{height:2px;width:9rem;margin:1.2vh 0;background:linear-gradient(90deg,var(--ac),transparent);transform-origin:left;box-shadow:0 0 12px var(--ac)}
+.don{width:11vh;height:11vh;flex:none}.don circle{fill:none;stroke-width:3.4;transform:rotate(-90deg);transform-origin:50% 50%}.don .t{stroke:rgba(255,255,255,.08)}.don .g,.don .r{stroke-dasharray:0 100;transition:stroke-dasharray 1.8s var(--e) .5s,stroke-dashoffset 1.8s var(--e) .5s;stroke-linecap:butt}
+.on .don .g{stroke-dasharray:29 71}.on .don .r{stroke-dasharray:69 31;stroke-dashoffset:-30}
+.mrow{display:flex;gap:1.4vw;align-items:center}.mrow>div:last-child{flex:1}
+.ribn{position:absolute;left:-10vw;right:-10vw;height:22vh;filter:blur(50px);opacity:.35;z-index:-1;animation:rb 12s ease-in-out infinite alternate;pointer-events:none}@keyframes rb{to{transform:translate(8vw,4vh) skewY(-4deg)}}
+.s7 h1.ti{font-size:6.8rem}
+@property --auc{syntax:'<color>';inherits:false;initial-value:#00F0FF}
+.au{filter:none;background:radial-gradient(circle,var(--auc) 0,transparent 66%);opacity:.5;transition:left 2.2s var(--e),top 2.2s var(--e),--auc 1.4s}
+#spot{mix-blend-mode:normal;will-change:transform}
+.cht{width:100%;height:auto;margin:.6vh 0 0}.cht text{font-family:ui-monospace,monospace}.cap{font:.64rem/1.45 var(--mono);color:#8A94A6;margin-top:.5vh}.cap b{color:#dbe4ee}
+.cht .ln{stroke-dasharray:700;stroke-dashoffset:700}.on .cht .ln{animation:dr 2.2s var(--e) .7s forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.cht .bb{transform-box:fill-box;transform-origin:left;transform:scaleX(0)}.on .cht .bb{animation:grx 1.5s var(--e) .6s forwards}@keyframes grx{to{transform:scaleX(1)}}
+.cht .bv{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0)}.on .cht .bv{animation:gry 1.4s var(--e) .7s forwards}@keyframes gry{to{transform:scaleY(1)}}
+.s5 .arm{grid-template-columns:1.5fr 1fr}.s5 .chips span{font-size:.78rem}
+</style></head><body>
+<div class="au" id="a1"></div><div id="spot"></div><div class="au" id="a2" style="left:85%;top:80%;--auc:#1d4ed8"></div>
+<div class="grid"></div><canvas id="bgc"></canvas>
+<div class="cm" style="left:10px;top:10px;border-width:1px 0 0 1px"></div><div class="cm" style="right:10px;top:10px;border-width:1px 1px 0 0"></div><div class="cm" style="left:10px;bottom:10px;border-width:0 0 1px 1px"></div><div class="cm" style="right:10px;bottom:10px;border-width:0 1px 1px 0"></div>
+<div class="cr" style="left:34px;top:5.8vh">Osh · 40.5283°N 72.7985°E</div><div class="cr" style="right:34px;top:5.8vh">λ = 1550 nm · SiGe I/O · rev.7</div>
+<div class="cr" style="left:34px;bottom:6.6vh">Scale 1 : 10 000 · slow-mo</div><div class="cr" style="right:34px;bottom:6.6vh" id="sn">01 / 07</div>
+<div id="pgw"><div id="pg" style="width:14%"></div></div>
+<header><div class="logo">SILICON PHOTONICS // Ge-BUS</div><div class="tabs" id="tabs"></div><span id="sname">Визитка</span><div class="hd"><span class="mo" id="sn2">01 / 07</span><button class="b mag" id="fs">Fullscreen (F11)</button></div></header>
+
+<section class="slide s1 on">
+ <div class="rv" style="position:relative"><label class="pf"><svg class="limb" viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="none" stroke="#00F0FF" stroke-opacity=".55" stroke-width="5" stroke-dasharray="1 4.9"/><circle cx="100" cy="100" r="92" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1"/></svg><svg class="limb limb2" viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="none" stroke="#2563EB" stroke-opacity=".6" stroke-width="2" stroke-dasharray="40 14"/></svg>
+ <div class="fi" id="pt"><div>📷<br>Нажмите, чтобы загрузить фото</div><img id="pimg" alt="Нурбек Омурзаков" hidden></div><input id="pf" type="file" accept="image/*" hidden><span class="stt"><i></i>SOLO FOUNDER // 16 Y.O.</span></label></div>
+ <div><div class="mo rv" style="--i:1;color:#00F0FF">Veldanava Hackathon • Ош • STEM &amp; B2B DeepTech • 2026</div>
+ <h1 class="ti" style="--i:2;margin-top:1vh;background:linear-gradient(90deg,#fff 20%,#00F0FF 70%,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent">Нурбек Омурзаков</h1>
+ <div class="rule rv" style="--i:3"></div><div class="cd q rv" style="--i:4;--c:#00F0FF"><p>«Добрый день, дорогие коллеги! Я рад присутствовать здесь. Меня зовут Нурбек Омурзаков, мне 16 лет, и сегодня я презентую вам архитектуру кремний-германиевого оптического интерконнекта (SiGe Optical I/O) и B2B-симулятор для проектирования энергоэффективных чипов нового поколения».</p></div>
+ <div class="g3"><div class="cd tl rv" style="--i:6;--c:#00F0FF"><span class="ic">01 // B2B IP &amp; SaaS</span><h3>Облачный EDA-движок</h3><p>Моделирование шин и лицензирование архитектуры по модели ARM — без строительства заводов.</p></div><div class="cd tl rv" style="--i:7;--c:#2563EB"><span class="ic">02 // ФИЗИКА SiGe</span><h3>Оптика поверх CMOS</h3><p>Оптический транспорт на обычных кремниевых чипах с двойным кодированием (λ + E).</p></div><div class="cd tl rv" style="--i:8;--c:#00F0FF"><span class="ic">03 // ЭФФЕКТ</span><h3>−45% энергии ЦОДов</h3><p>Снижение энергопотребления дата-центров ~45% и до 60% меньше простоя ИИ-ускорителей.</p></div></div></div>
+</section>
+
+<section class="slide s2">
+ <div class="mo rv" style="color:#FF8A00">Критерий 01 // Проблема</div>
+ <h2 class="ti" style="--i:1">01. Проблема: <span class="hot">Энергетический и архитектурный тупик 2030</span></h2>
+ <div class="cd mon rv" style="--i:2;--c:#FF2A54"><div class="mrow"><svg class="don" viewBox="0 0 40 40"><circle class="t" cx="20" cy="20" r="15.915" pathLength="100"/><circle class="g" cx="20" cy="20" r="15.915" pathLength="100" stroke="#10B981"/><circle class="r" cx="20" cy="20" r="15.915" pathLength="100" stroke="#FF2A54"/><text x="20" y="23" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="ui-monospace,monospace">70%</text></svg><div><div class="mo">System monitor // CPU power budget</div>
+  <div class="row"><span class="mo" style="color:#10B981">Логика</span><div class="trk"><i class="t1"></i></div><b style="color:#10B981"><span data-to="30" data-suf="%">30%</span></b></div>
+  <div class="row"><span class="mo" style="color:#FF8A00">Потери в тепло</span><div class="trk"><i class="t2"></i></div><b class="hot"><span data-to="70" data-suf="%">70%</span></b></div></div></div>
+  <p>ЦОДы работают на миллионах чипов, а 2030-е — эпоха экстремальной многоядерности: медные дорожки между ядрами и ОЗУ/VRAM стали главным тормозом (Memory Wall) и главной статьёй расходов B2B-операторов.</p></div>
+ <div class="g3">
+ <div class="cd tl rv" style="--i:3;--c:#FF8A00"><svg class="sv" viewBox="0 0 300 200"><g fill="none" stroke="#FF9500" stroke-width="3"><polygon points="20,50 55,30 90,45 100,85 80,125 45,130 15,95" class="pu"/><polygon points="120,50 155,30 190,45 200,85 180,125 145,130 115,95" class="pu" style="animation-delay:.4s"/></g><g transform="translate(225,60)" fill="#FF3B30"><rect width="60" height="70" rx="4"/><g fill="#0D0608"><rect x="8" y="10" width="44" height="8"/><rect x="8" y="26" width="44" height="8"/><rect x="8" y="42" width="44" height="8"/></g><circle cx="48" cy="60" r="3" fill="#FFF" class="pu"/></g><text x="55" y="165" fill="#FF9500" font-size="22" font-weight="800">× 2</text></svg><div class="big hot" data-to="1000" data-suf=" ТВт·ч">1 000 ТВт·ч</div><h3>К 2030 = 2 Франции</h3><p>По прогнозам IEA, ЦОДы мира будут потреблять 1 000 ТВт·ч в год — как две Франции и в ~50 раз больше всего Кыргызстана. Энергосистемы не выдерживают нагрузку.</p></div>
+ <div class="cd tl rv" style="--i:4;--c:#FF2A54"><svg class="sv" viewBox="0 0 300 200"><rect x="10" y="10" width="280" height="180" rx="14" fill="#1a0e10" stroke="#FF9500" stroke-width="2"/><g fill="#10B981"><rect x="30" y="30" width="50" height="50" rx="6"/><rect x="95" y="30" width="50" height="50" rx="6"/><rect x="30" y="100" width="50" height="50" rx="6"/><rect x="95" y="100" width="50" height="50" rx="6"/></g><g stroke="#FF3B30" stroke-width="5" fill="none" stroke-linecap="round"><path d="M145 55H200V30H265" class="pu"/><path d="M145 125H200V150H265" class="pu" style="animation-delay:.3s"/><path d="M80 80V95M145 80V95M80 150V165H170" class="pu" style="animation-delay:.6s"/></g><text x="215" y="70" fill="#FFF" font-size="16">ОЗУ</text><text x="205" y="140" fill="#FFF" font-size="16">VRAM</text><text x="38" y="62" font-size="14" fill="#042">30%</text></svg><div class="big hot" data-to="60" data-pre="до " data-suf="%">до 60%</div><h3>Простой GPU до 60% и убытки B2B</h3><p>Из-за задержек медных шин ИИ-ускорители простаивают до 60% времени в ожидании данных. B2B-компании платят десятки миллиардов $ в год за «пустое» время серверов и чиллеров.</p></div>
+ <div class="cd tl rv" style="--i:5;--c:#FF8A00"><svg class="sv" viewBox="0 0 300 200"><rect x="40" y="110" width="110" height="80" fill="#2a1a1a" stroke="#FF9500" stroke-width="2"/><rect x="170" y="40" width="26" height="150" fill="#2a1a1a" stroke="#FF9500" stroke-width="2"/><rect x="210" y="70" width="26" height="120" fill="#2a1a1a" stroke="#FF9500" stroke-width="2"/><g fill="#8a8a8a"><circle class="sm" cx="183" cy="35" r="10"/><circle class="sm" cx="183" cy="35" r="12"/><circle class="sm" cx="183" cy="35" r="9"/><circle class="sm" cx="223" cy="65" r="10"/><circle class="sm" cx="223" cy="65" r="12"/></g><text x="52" y="160" fill="#FF9500" font-size="18">CO₂</text></svg><div class="big hot"><span data-to="28" data-suf=" млн т">28 млн т</span> CO₂</div><h3>Углеводороды и вред ИИ</h3><p>Более половины энергии ЦОДов — уголь и газ. По данным Гарварда (Nature Sustainability), крупные ЦОДы США дают ~28 млн т CO₂ в год, а к 2030-му ИИ-инфраструктура сравняется с десятками млн авто.</p></div></div>
+</section>
+
+<section class="slide s3">
+ <div class="mo rv" style="color:#00F5D4">Критерий 03 // Решение и уникальность</div>
+ <h2 class="ti" style="--i:1">02. Решение: Гибридный оптический интерконнект <span style="color:#00F5D4">SiGe Optical I/O</span></h2>
+ <div class="cd rv" style="--i:2;padding:.8vh .8vw;--c:#00F5D4"><svg id="s3svg" viewBox="0 0 1200 200">
+  <g font-family="ui-monospace,monospace" font-size="13" letter-spacing="1.5" fill="#8A94A6">
+  <rect x="10" y="20" width="260" height="160" rx="14" fill="#07161a" stroke="#00F5D4" stroke-opacity=".5"/><text x="26" y="44" fill="#00F5D4">01 · CMOS-ЛОГИКА</text>
+  <g fill="#00F5D4"><rect x="30" y="70" width="52" height="52" rx="7" opacity=".85"/><rect x="108" y="70" width="52" height="52" rx="7" opacity=".6"/><rect x="186" y="70" width="52" height="52" rx="7" opacity=".4"/></g>
+  <circle r="4" fill="#fff"><animateMotion dur="1.4s" repeatCount="indefinite" path="M40 150H240"/></circle><circle r="4" fill="#fff"><animateMotion dur="1.4s" begin=".7s" repeatCount="indefinite" path="M40 150H240"/></circle>
+  <rect x="330" y="20" width="260" height="160" rx="14" fill="#07161a" stroke="#10B981" stroke-opacity=".6"/><text x="346" y="44" fill="#10B981">02 · Ge ЭПИТАКСИЯ</text>
+  <rect x="346" y="130" width="228" height="34" rx="4" fill="#12383f"/><text x="352" y="152" font-size="11">Si подложка</text><rect x="420" y="84" width="84" height="46" rx="6" fill="#10B981"><animate attributeName="opacity" values="1;.5;1" dur="1.6s" repeatCount="indefinite"/></rect><text x="440" y="113" fill="#022" font-size="16" font-weight="800">Ge</text><text x="346" y="70" font-size="11">эффект Франца — Келдыша</text>
+  <rect x="620" y="20" width="270" height="160" rx="14" fill="#07161a" stroke="#9D4EDD" stroke-opacity=".6"/><text x="636" y="44" fill="#9D4EDD">03 · ВОЛНОВОД Si/SiO₂</text>
+  <rect x="930" y="20" width="260" height="160" rx="14" fill="#07161a" stroke="#00F0FF" stroke-opacity=".5"/><text x="946" y="44" fill="#00F0FF">04 · λ + E ПРИЁМНИК</text></g>
+  <rect x="500" y="98" width="590" height="14" fill="#0e3a40" stroke="#00F5D4" stroke-opacity=".7"/><line x1="500" y1="105" x2="1090" y2="105" stroke="#00F5D4" stroke-opacity=".6" stroke-dasharray="6 10"><animate attributeName="stroke-dashoffset" to="-64" dur="1.6s" repeatCount="indefinite"/></line>
+  <rect x="1090" y="80" width="64" height="50" rx="6" fill="#10B981"/>
+  <g><rect x="950" y="150" width="20" height="26" fill="#00F5D4"><animate attributeName="height" values="26;12;26" dur="1.3s" repeatCount="indefinite"/><animate attributeName="y" values="150;164;150" dur="1.3s" repeatCount="indefinite"/></rect><rect x="980" y="150" width="20" height="26" fill="#9D4EDD"><animate attributeName="height" values="14;26;14" dur="1.1s" repeatCount="indefinite"/><animate attributeName="y" values="162;150;162" dur="1.1s" repeatCount="indefinite"/></rect><rect x="1010" y="150" width="20" height="26" fill="#10B981"><animate attributeName="height" values="22;8;22" dur="1.7s" repeatCount="indefinite"/><animate attributeName="y" values="154;168;154" dur="1.7s" repeatCount="indefinite"/></rect></g>
+  <circle r="7" fill="#00F5D4" style="filter:drop-shadow(0 0 8px #00F5D4)"><animateMotion dur="2.4s" repeatCount="indefinite" path="M470 105H1090"/></circle><circle r="7" fill="#9D4EDD" style="filter:drop-shadow(0 0 8px #9D4EDD)"><animateMotion dur="2.4s" begin=".8s" repeatCount="indefinite" path="M470 105H1090"/></circle><circle r="7" fill="#10B981" style="filter:drop-shadow(0 0 8px #10B981)"><animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M470 105H1090"/></circle></svg></div>
+ <div class="g4">
+ <div class="cd tl rv" style="--i:3;--c:#00F5D4"><span class="ic">УЗЕЛ 1</span><p>Ядра остаются электронными: транзисторы дёшево и надёжно считают нелинейную математику.</p></div>
+ <div class="cd tl rv" style="--i:4;--c:#10B981"><span class="ic">УЗЕЛ 2</span><p>На концах шины методом селективной эпитаксии растят Ge. Накопление заряда управляет генерацией и поглощением света (эффект Франца — Келдыша).</p></div>
+ <div class="cd tl rv" style="--i:5;--c:#9D4EDD"><span class="ic">УЗЕЛ 3</span><p>Шина — прозрачный волновод из нитрида/диоксида кремния (Si/SiO₂): фотоны летят на ~140 000–300 000 км/с без сопротивления и нагрева.</p></div>
+ <div class="cd tl rv" style="--i:6;--c:#00F0FF"><span class="ic">УЗЕЛ 4</span><p>Ge-детектор читает длину волны (канал WDM, λ) и уровень энергии (PAM, E) — поток данных плотнее в 4 раза.</p></div></div>
+ <div class="vs rv" style="--i:7"><div class="cd" style="--c:#9D4EDD"><div class="mo">Полностью фотонный процессор</div><div class="big" style="color:#C084FC" data-to="40000" data-pre="~$" >~$40 000</div><p>слабая логика, нет памяти, нерентабельно</p></div><div class="mo">VS</div><div class="cd" style="--c:#00F5D4"><div class="mo">Кремний + оптическая шина SiGe</div><div class="big" style="color:#00F5D4" data-to="500" data-pre="+$">+$500</div><p>максимальная отдача и B2B-окупаемость</p></div></div>
+</section>
+
+<section class="slide s4">
+ <h2 class="ti">03. STEM-Бенчмарк: <span style="color:#00F0FF">полная физическая модель шин</span></h2>
+ <div class="ctl"><div class="g"><small>Замедление</small><div class="seg"><button class="b sl" data-s="100">100×</button><button class="b sl" data-s="1000">1 000×</button><button class="b sl on" data-s="10000">10 000×</button></div></div>
+  <div class="g"><small>Объём</small><div class="seg"><button class="b sz" data-mb="10">10 МБ</button><button class="b sz" data-mb="100">100 МБ</button><button class="b sz on" data-mb="1024">1 ГБ</button></div></div>
+  <div class="g" style="gap:.5rem"><button class="b pri mag" id="go">▶ Запустить тест</button><button class="b mag" id="rs">↺ Полный сброс</button><button class="b mag" id="eqb">Σ Модель</button></div><span class="mo" id="pk"></span></div>
+ <div class="zone" id="zone"><canvas id="cv" width="960" height="660"></canvas>
+  <div class="pan" id="pan"><div class="tel"><div class="g2">
+   <div class="cd" style="--c:#fff"><div class="mo">Пакеты · 64 бит</div><div class="kv c"><span>Cu</span><b id="n_c">0</b></div><div class="kv p"><span>SiGe</span><b id="n_p">0</b></div></div>
+   <div class="cd" style="--c:#fff"><div class="mo">Пропускная способность</div><div class="kv c"><span>Cu · N·f(T)</span><b id="v_c">0 Гбит/с</b></div><div class="kv p"><span>SiGe · N·b·f</span><b id="v_p">0 Гбит/с</b></div></div>
+   <div class="cd" style="--c:#fff"><div class="mo">Время</div><div class="kv"><span>Slow-Mo</span><b id="tv">0.00 с</b></div><div class="kv c"><span>Cu real</span><b id="rc">0.00 мс</b></div><div class="kv p"><span>SiGe real</span><b id="rp">0.00 мс</b></div></div>
+   <div class="cd" style="--c:#fff"><div class="mo">Медь · RC-линия, закон Ома</div><div class="kv c"><span>R(T)</span><b id="r_c">—</b></div><div class="kv c"><span>t_E · f</span><b id="te">—</b></div><div class="kv c"><span>I_ср · T</span><b id="tcu">—</b></div></div>
+   <div class="cd" style="--c:#fff"><div class="mo">Фотоника · оптический линк</div><div class="kv p"><span>P_rx · Q</span><b id="prx">—</b></div><div class="kv p"><span>t_g · b</span><b id="tg">—</b></div><div class="kv p"><span>T Ge</span><b id="tge">36.0°C</b></div></div>
+   <div class="cd" style="--c:#fff"><div class="mo">Тепло на корпусе</div><div class="kv c"><span>Q Cu</span><b id="q_c">0.00 мДж</b></div><div class="kv p"><span>Q SiGe</span><b id="q_p">0.00 мДж</b></div><div class="kv"><span>Slow-Mo эфф.</span><b id="seff">—</b></div></div></div></div>
+   <div class="chart"><svg id="csv" viewBox="0 0 420 300"></svg><div class="vd" id="vd"></div></div>
+   <div class="eqov" id="eqov"></div></div></div>
+</section>
+
+<section class="slide s5">
+ <div class="mo rv" style="color:#F59E0B">Критерии 02 · 04 · 05 // Реализация, рынок, модель</div>
+ <h2 class="ti" style="--i:1">04. Реализация проекта: B2B-бизнес по модели <span style="color:#F59E0B">британской ARM</span></h2>
+ <div class="cd arm rv" style="--i:2;--c:#F59E0B"><div><div class="mo" style="color:#F59E0B;margin-bottom:.5vh">Как реализовать без завода за миллиард?</div><p style="font-size:.9rem;color:#f1f5f9">«Британская ARM не владеет ни одним заводом — она создаёт архитектуру, математические модели и IP-блоки и продаёт лицензии Apple, NVIDIA и Qualcomm за роялти с каждого чипа. Наш B2B-проект идёт тем же путём: мы не строим фабрику, а создаём облачный EDA-симулятор для расчёта ROI дата-центров и лицензируем IP-архитектуру кремний-германиевой шины для выпуска на существующих CMOS-фабриках через MPW-шаттлы».</p></div>
+  <div><div class="mo" style="color:#3B82F6">B2B целевая аудитория</div><div class="chips"><span>Fabless-разработчики ИИ-чипов</span><span>Операторы гиперскейл ЦОДов</span><span>Облачные провайдеры</span><span>R&amp;D технических вузов</span></div></div></div>
+ <div class="g3">
+ <div class="cd rv" style="--i:3;--c:#F59E0B"><span class="ic">ОБЪЁМ РЫНКА · TAM / SAM / SOM</span><svg id="chA" class="cht" viewBox="0 0 360 170"></svg><div class="cap"><b>Рис. 1.</b> Шкала log₁₀. SAM/TAM = 17%; SOM/SAM ≈ 0,005%. TAM — EDA + IP-лицензии; SAM — Optical I/O для ИИ-кластеров; SOM — пилотные подписки R&amp;D и вузов, 12–18 мес.</div></div>
+ <div class="cd rv" style="--i:4;--c:#3B82F6"><span class="ic">МОНЕТИЗАЦИЯ · SaaS $500–$2 500/мес + IP</span><svg id="chB" class="cht" viewBox="0 0 360 170"></svg><div class="cap"><b>Рис. 2.</b> ARR(t)=N(t)·ARPU·12, N=N<sub>max</sub>/(1+e<sup>−k(t−t₀)</sup>); N<sub>max</sub>=80, ARPU=$1 500, k=0,14, t₀=30; полоса ±25%. Этапы IP: Ansys Lumerical → MPW → лицензия + роялти.</div></div>
+ <div class="cd rv" style="--i:5;--c:#10B981"><span class="ic">ОКУПАЕМОСТЬ ДЛЯ КЛИЕНТА · ROI</span><svg id="chC" class="cht" viewBox="0 0 360 170"></svg><div class="cap"><b>Рис. 3.</b> S=P·8760·τ·η при P=10 МВт, τ=$0,08/кВт·ч. Окупаемость подписки $30k/год: t=30k/(S/365). Допущения сценария, не измерения.</div></div></div>
+</section>
+
+<section class="slide s6">
+ <h2 class="ti">05. Горизонт пика технологии: <span style="color:#C084FC">Интеллектуальная синергия и скачок цивилизации</span></h2>
+ <canvas id="ic"></canvas>
+ <div class="k k1" style="--i:0"><div class="cd" style="--c:#F59E0B"><span class="ic">УЗЕЛ 1</span><div class="st6">2×</div><h3 style="color:#F59E0B">Двойной темп роста ИИ и Интеллектуальная синергия</h3><p>Рост вычислительных мощностей и снятие барьера памяти дадут ИИ расти с <b>двойным темпом</b>, объединяя человеческий разум и сверхбыстрые нейросети в единую <b>Интеллектуальную синергию</b>.</p></div></div>
+ <div class="k k2" style="--i:1"><div class="cd" style="--c:#10B981"><span class="ic">УЗЕЛ 2</span><div class="st6">−45%</div><h3 style="color:#34D399">Глоток воздуха для мировой энергетики</h3><p>Снижение энергопотребления ЦОДов на <b>~45%</b> даст энергосистеме критически важный <b>глоток воздуха</b>: меньше перегрузки сетей и сжигания углеводородов.</p></div></div>
+ <div class="k k3" style="--i:2"><div class="cd" style="--c:#3B82F6"><span class="ic">УЗЕЛ 3</span><div class="st6">XXI</div><h3 style="color:#60a5fa">Взрывной рост новой экономики</h3><p>Гибридные оптические шины станут <b>локомотивом экономики XXI века</b>: вычисления дешевеют в разы, а суперкомпьютеры доступны бизнесу любого масштаба.</p></div></div>
+ <div class="k k4" style="--i:3"><div class="cd" style="--c:#EC4899"><span class="ic">УЗЕЛ 4</span><div class="st6">ДЛЯ ВСЕХ</div><h3 style="color:#F472B6">Культурно-социальная революция</h3><p>Мощный и доступный ИИ изменит <b>культуру, науку и общество</b> — от персональной медицины и новых материалов до интерактивного искусства и образования.</p></div></div>
+ <button class="b pri mag" id="imp">⚡ Повторить импульс</button>
+</section>
+
+<section class="slide s7">
+ <div class="mo rv" style="color:#10B981">06. Благодарность и Q&amp;A</div>
+ <h1 class="ti" style="--i:1;background:linear-gradient(90deg,#fff,#10B981 60%,#00F0FF);-webkit-background-clip:text;background-clip:text;color:transparent">Благодарю за внимание!</h1>
+ <p class="rv" style="--i:3;font-size:1.3rem;color:#e2e8f0">Нурбек Омурзаков (16 лет) • B2B-проект: SiGe Optical I/O &amp; EDA-симулятор</p>
+ <div class="g3 rv" style="--i:4;width:88vw;text-align:left"><div class="cd tl" style="--c:#00F5D4"><span class="ic">ТОЧНАЯ ФИЗИКА</span><p>Кремниевый волновод (Si/SiO₂) + германиевая модуляция (λ + E) поверх CMOS-логики.</p></div><div class="cd tl" style="--c:#F59E0B"><span class="ic">РЕАЛИЗАЦИЯ · МОДЕЛЬ ARM</span><p>B2B SaaS-симулятор + IP-лицензирование без затрат в миллиарды на свой завод.</p></div><div class="cd tl" style="--c:#C084FC"><span class="ic">ВЛИЯНИЕ</span><p>Глоток воздуха энергетике, двойной темп роста ИИ, интеллектуальная синергия и культурная революция.</p></div></div>
+ <div class="rv" style="--i:5;display:flex;gap:.8rem"><button class="b pri mag" id="rep">Повторить бенчмарк в лабиринте (Слайд 4)</button><button class="b mag" id="home">В начало презентации</button></div>
+</section>
+
+<footer><button class="b mag" id="prev">← Назад</button><span>← → / пробел / клик по табам 01–07</span><button class="b mag" id="next">Далее →</button></footer>
+<div class="noise"></div>
+<script>
+const $=id=>document.getElementById(id),SL=[...document.querySelectorAll('.slide')],N=SL.length,TB=$('tabs'),a1=$('a1'),a2=$('a2');let cur=0,mx=-1e3,my=-1e3;var slow=10000;
+const SC=[['#03050A','#00F0FF','#1d4ed8','20% 30%','85% 80%'],['#0A0305','#FF2A54','#FF8A00','50% 100%','90% 5%'],['#020A0C','#00F5D4','#9D4EDD','20% 40%','85% 75%'],['#04070F','#00F0FF','#FF3B30','5% 50%','95% 50%'],['#050611','#F59E0B','#3B82F6','25% 20%','80% 85%'],['#070312','#C084FC','#EC4899','50% 40%','15% 90%'],['#03090C','#10B981','#00F0FF','30% 70%','75% 25%']];
+SL.forEach((_,i)=>{const b=document.createElement('button');b.title='Слайд '+(i+1);b.setAttribute('aria-label','Слайд '+(i+1));b.onclick=()=>go(i);TB.appendChild(b)});
+function setAu(el,col,pos){const p=pos.split(' ');el.style.setProperty('--auc',col);el.style.left=p[0];el.style.top=p[1]}
+function fmt(v,d){const[a,b]=v.toFixed(d).split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(b?','+b:'')}
+function runC(s){s.querySelectorAll('[data-to]').forEach(e=>{const to=+e.dataset.to,d=+(e.dataset.dec||0),pre=e.dataset.pre||'',suf=e.dataset.suf||'',b=performance.now()+450;(function f(n){const p=Math.max(0,Math.min(1,(n-b)/1900));e.textContent=pre+fmt(to*(1-Math.pow(1-p,4)),d)+suf;if(p<1&&SL[cur]==s)requestAnimationFrame(f)})(performance.now())})}
+function go(i){cur=Math.max(0,Math.min(N-1,i));SL.forEach((s,k)=>s.classList.toggle('on',k==cur));[...TB.children].forEach((b,k)=>b.classList.toggle('on',k==cur));
+ $('pg').style.width=(cur+1)/N*100+'%';$('sn').textContent=$('sn2').textContent='0'+(cur+1)+' / 07';const c=SC[cur];document.documentElement.style.setProperty('--ac',c[1]);SL.forEach((s,k)=>s.style.setProperty('--dir',k<cur?-1:1));$('sname').textContent=['Визитка','Проблема','Решение SiGe','Бенчмарк','B2B-модель','Горизонт','Вопросы'][cur];document.body.style.backgroundColor=c[0];setAu(a1,c[1],c[3]);setAu(a2,c[2],c[4]);runC(SL[cur]);
+ if(cur==5)startImp();else stopImp()}
+addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key==' '){e.preventDefault();go(cur+1)}else if(e.key=='ArrowLeft')go(cur-1);else if(e.key=='f'||e.key=='F')$('fs').click()});
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+// photo
+const pimg=$('pimg');pimg.onload=()=>{pimg.hidden=false;$('pt').firstElementChild.style.display='none'};pimg.src='photo.jpg';$('pf').onchange=e=>{if(e.target.files[0])pimg.src=URL.createObjectURL(e.target.files[0])};
+// cards: spotlight + tilt; magnetic buttons
+document.querySelectorAll('.cd').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');if(c.classList.contains('tl'))c.style.transform=`perspective(1000px) rotateY(${(x/r.width-.5)*8}deg) rotateX(${-(y/r.height-.5)*8}deg) translateZ(4px)`});c.addEventListener('mouseleave',()=>{if(c.classList.contains('tl'))c.style.transform=''})});
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;$('spot').style.transform=`translate(${e.clientX-300}px,${e.clientY-300}px)`;document.querySelectorAll('.mag').forEach(b=>{const r=b.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);b.style.transform=Math.hypot(dx,dy)<100?`translate(${dx*.25}px,${dy*.25}px)`:''})});
+// slide 1 background: wave interference + photons
+const bg=$('bgc'),bx=bg.getContext('2d');function rsz(){bg.width=innerWidth;bg.height=innerHeight;irs&&irs()}
+const PH=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:.02+Math.random()*.05,p:Math.random()*6.28}));
+function bgLoop(){bx.clearRect(0,0,bg.width,bg.height);if(cur==0){const t=performance.now()/1000,w=bg.width,h=bg.height,src=[[w*.3,h*.6],[w*.75,h*.4]];if(mx>0)src.push([mx,my]);bx.lineWidth=1.2;
+ src.forEach((s,i)=>{for(let k=0;k<9;k++){const r=(t*55+k*70)%630;bx.strokeStyle=`rgba(0,240,255,${.17*(1-r/630)*(i==2?1.7:1)})`;bx.beginPath();bx.arc(s[0],s[1],r,0,7);bx.stroke()}});
+ PH.forEach(p=>{p.x=(p.x+p.s*.004)%1;const x=p.x*w,y=p.y*h+Math.sin(p.x*14+t*2+p.p)*26;bx.fillStyle='#cffafe';bx.shadowColor='#00F0FF';bx.shadowBlur=12;bx.beginPath();bx.arc(x,y,2,0,7);bx.fill();bx.shadowBlur=0;const d=Math.hypot(x-mx,y-my);if(d<170){bx.strokeStyle=`rgba(0,240,255,${.5*(1-d/170)})`;bx.beginPath();bx.moveTo(x,y);bx.lineTo(mx,my);bx.stroke()}})}
+ requestAnimationFrame(bgLoop)}
+// slide 4: full physical model (RC line + thermal ODE + WDM/PAM optical link)
+const mzC=15,mzR=11,CS=60,MW=mzC*CS,MH=mzR*CS,c4=$('cv').getContext('2d');let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const wl=[],vis=[];for(let y=0;y<mzR;y++){wl[y]=[];vis[y]=Array(mzC).fill(0);for(let x=0;x<mzC;x++)wl[y][x]=[1,1,1,1]}
+const D4=[[0,-1],[1,0],[0,1],[-1,0]],stk=[[0,0]];vis[0][0]=1;
+while(stk.length){const[x,y]=stk[stk.length-1],n=[];D4.forEach((d,i)=>{const a=x+d[0],b=y+d[1];if(a>=0&&b>=0&&a<mzC&&b<mzR&&!vis[b][a])n.push(i)});if(!n.length){stk.pop();continue}const i=n[Math.floor(rnd()*n.length)],a=x+D4[i][0],b=y+D4[i][1];wl[y][x][i]=0;wl[b][a][(i+2)%4]=0;vis[b][a]=1;stk.push([a,b])}
+const prv={'0,0':null},bq=[[0,0]];while(bq.length){const[x,y]=bq.shift();if(x==mzC-1&&y==mzR-1)break;D4.forEach((d,i)=>{const a=x+d[0],b=y+d[1];if(!wl[y][x][i]&&!((a+','+b)in prv)){prv[a+','+b]=[x,y];bq.push([a,b])}})}
+let pth=[],kk=[mzC-1,mzR-1];while(kk){pth.unshift(kk);kk=prv[kk[0]+','+kk[1]]}
+const pts=pth.map(p=>[p[0]*CS+CS/2,p[1]*CS+CS/2]);
+const nodes=pts.filter((p,i)=>i==0||i==pts.length-1||(pts[i+1][0]-p[0])*(p[1]-pts[i-1][1])!=(pts[i+1][1]-p[1])*(p[0]-pts[i-1][0]));
+const seg=[];let tot=0;for(let i=1;i<nodes.length;i++){const l=Math.hypot(nodes[i][0]-nodes[i-1][0],nodes[i][1]-nodes[i-1][1]);seg.push(l);tot+=l}
+function posAt(d){d=Math.max(0,d);for(let i=0;i<seg.length;i++){if(d<=seg[i]){const t=d/seg[i];return[nodes[i][0]+(nodes[i+1][0]-nodes[i][0])*t,nodes[i][1]+(nodes[i+1][1]-nodes[i][1])*t]}d-=seg[i]}return nodes[nodes.length-1]}
+// ---- parameters (SI) ----
+const MP={L:.05,w:5e-6,h:2e-6,rho:1.68e-8,al:.00393,c:2e-10,V:.8,a:.5,N:64,fclk:2e9,T0:36,RthC:220,RthP:10,Cth:.052,Kth:1500,Nl:2,M:4,ng:2,IL:7,Ptx:1e-3,Rpd:.9,ER:3.162,inA:15e-12,El:.5e-12,Em:.15e-12,Er:.15e-12};
+MP.C=MP.c*MP.L;MP.Ebc=MP.a*MP.C*MP.V*MP.V;MP.b=MP.Nl*Math.log2(MP.M);MP.Eon=MP.Em+MP.Er;MP.Ebp=MP.El+MP.Eon;
+MP.Prx=MP.Ptx*Math.pow(10,-MP.IL/10);MP.oma=2*MP.Rpd*MP.Prx*(MP.ER-1)/(MP.ER+1);MP.sig=MP.inA*Math.sqrt(.7*MP.fclk);MP.Qf=MP.oma/(6*MP.sig);MP.shan=Math.log2(1+Math.pow(MP.oma/(2*MP.sig),2));MP.tg=MP.ng*MP.L/3e8;
+const Rcu=T=>MP.rho*(1+MP.al*(T-20))*MP.L/(MP.w*MP.h),tE=T=>.38*Rcu(T)*MP.C,fcu=T=>Math.min(MP.fclk,1/(2*tE(T)));
+const PKT={10:1310720,100:13107200,1024:134217728},TL=430;
+let sz=1024,mb=1024,slowS=10000,sm={run:false,raf:0,t0:0,to:0},PHY=null;mb=1024;
+function physics(){const total=PKT[mb],bits=total*64,N=800,tR=[0],TC=[MP.T0],QA=[0];let T=MP.T0,t=0,Q=0;
+ for(let i=0;i<N;i++){const f=fcu(T),dt=(bits/N)/(MP.N*f),P=MP.N*f*MP.Ebc;T+=((P-(T-MP.T0)/MP.RthC)/MP.Cth)*MP.Kth*dt;Q+=P*dt;t+=dt;tR.push(t);TC.push(T);QA.push(Q*1000)}
+ const Tph=bits/(MP.N*MP.b*MP.fclk),dTs=MP.N*MP.b*MP.fclk*MP.Eon*MP.RthP,tau=MP.RthP*MP.Cth;
+ return{total,bits,N,tR,TC,QA,Tcu:t,Tph,Qcu:Q*1000,Qph:bits*MP.Eon*1000,dTs,tau,TphPk:MP.T0+dTs*(1-Math.exp(-MP.Kth*Tph/tau)),Dc:Math.min(24,Math.max(2.5,t*slowS))}}
+function stateAt(tau){const P=PHY,Dc=P.Dc,Dp=Dc*P.Tph/P.Tcu,trc=Math.min(tau/Dc,1)*P.Tcu;let lo=0,hi=P.N;while(hi-lo>1){const m=(lo+hi)>>1;if(P.tR[m]<=trc)lo=m;else hi=m}
+ const f=(trc-P.tR[lo])/((P.tR[lo+1]-P.tR[lo])||1),pc=Math.min(1,(lo+f)/P.N),T=P.TC[lo]+(P.TC[lo+1]-P.TC[lo])*f,pp=Math.min(1,tau/Dp),tp=Math.min(trc,P.Tph),fc=fcu(T);
+ return{tau,pc,pp,Tc:T,R:Rcu(T),te:tE(T),f:fc,Iav:MP.a*MP.C*MP.V*fc,Qc:P.QA[lo]+(P.QA[lo+1]-P.QA[lo])*f,Qp:pp*P.Qph,sc:pc*P.total,sp:pp*P.total,vc:pc<1?MP.N*fc/1e9:0,vp:pp<1?MP.N*MP.b*MP.fclk/1e9:0,rc:trc*1e3,rp:tp*1e3,Tp:MP.T0+P.dTs*(1-Math.exp(-MP.Kth*tp/P.tau)),Seff:Dc/P.Tcu}}
+const ZS={tau:0,pc:0,pp:0,Tc:36,R:Rcu(36),te:tE(36),f:fcu(36),Iav:0,Qc:0,Qp:0,sc:0,sp:0,vc:0,vp:0,rc:0,rp:0,Tp:36,Seff:0};
+function tele(s){$('n_c').textContent=fmt(s.sc,0);$('n_p').textContent=fmt(s.sp,0);$('v_c').textContent=s.vc.toFixed(0)+' Гбит/с';$('v_p').textContent=s.vp.toFixed(0)+' Гбит/с';$('tv').textContent=s.tau.toFixed(2)+' с';$('rc').textContent=s.rc.toFixed(2)+' мс';$('rp').textContent=s.rp.toFixed(2)+' мс';
+ $('r_c').textContent=s.R.toFixed(1)+' Ом';$('te').textContent=(s.te*1e9).toFixed(3)+' нс · '+(s.f/1e9).toFixed(2)+' ГГц';$('tcu').textContent=(s.Iav*1e3).toFixed(1)+' мА · '+s.Tc.toFixed(1)+'°C';
+ $('prx').textContent=(10*Math.log10(MP.Prx/1e-3)).toFixed(1)+' дБм · Q='+MP.Qf.toFixed(0);$('tg').textContent=(MP.tg*1e9).toFixed(2)+' нс · '+MP.b+' бит';$('tge').textContent=s.Tp.toFixed(1)+'°C';
+ $('q_c').textContent=s.Qc.toFixed(2)+' мДж';$('q_p').textContent=s.Qp.toFixed(2)+' мДж';$('seff').textContent=s.Seff?'×'+fmt(s.Seff,0):'—'}
+function drawSim(s){const g=s?Math.min(1,(s.Tc-36)/60):0;c4.clearRect(0,0,MW,MH);
+ if(s){const hd=s.pc*(tot+TL);c4.lineCap='round';for(let d=0;d<tot;d+=14){const hl=Math.max(0,Math.min(1,(hd-d)/(tot*.5)))*Math.min(1,.25+g);if(hl>0){const a=posAt(d),b=posAt(Math.min(tot,d+14));c4.strokeStyle=`rgba(255,59,48,${hl*.5})`;c4.lineWidth=20;c4.beginPath();c4.moveTo(a[0],a[1]);c4.lineTo(b[0],b[1]);c4.stroke()}}}
+ c4.strokeStyle=`rgb(${Math.round(42+213*g*.85)},${Math.round(107-48*g)},${Math.round(255-207*g*.85)})`;c4.lineWidth=3;c4.lineCap='round';c4.shadowColor=g>.3?'#FF3B30':'#38bdf8';c4.shadowBlur=8;c4.beginPath();
+ for(let y=0;y<mzR;y++)for(let x=0;x<mzC;x++){const w=wl[y][x],X=x*CS,Y=y*CS;if(w[0]&&!(x==0&&y==0)){c4.moveTo(X,Y);c4.lineTo(X+CS,Y)}if(w[3]){c4.moveTo(X,Y);c4.lineTo(X,Y+CS)}if(w[1]){c4.moveTo(X+CS,Y);c4.lineTo(X+CS,Y+CS)}if(w[2]&&!(x==mzC-1&&y==mzR-1)){c4.moveTo(X,Y+CS);c4.lineTo(X+CS,Y+CS)}}
+ c4.stroke();c4.shadowBlur=0;c4.font='bold 15px monospace';c4.fillStyle='#10B981';c4.fillText('START',6,CS/2+5);c4.fillStyle='#00F0FF';c4.fillText('EXIT',MW-46,MH-CS/2+5);
+ if(s){const hc=s.pc*(tot+TL),hp=s.pp*(tot+TL);c4.shadowBlur=12;
+  for(let i=0;i<22;i++){const d=hc-i*TL/22;if(d>=0&&d<=tot){const p=posAt(d);c4.globalAlpha=1-i/30;c4.shadowColor=c4.fillStyle='#FF3B30';c4.beginPath();c4.arc(p[0],p[1],5.5,0,7);c4.fill()}}
+  for(let i=0;i<48;i++){const d=hp-i*TL/48;if(d>=0&&d<=tot){const p=posAt(d);c4.globalAlpha=1-i/60;c4.shadowColor=c4.fillStyle=`hsl(${185+i*2.2},100%,62%)`;c4.beginPath();c4.arc(p[0],p[1],4.2,0,7);c4.fill()}}
+  c4.globalAlpha=1;c4.shadowBlur=0}}
+function chartOf(P){const bw=290,k=(P.Tcu/P.Tph).toFixed(1),m=(P.Qcu/P.Qph).toFixed(1),tc=P.TC[P.N];
+ const rows=[['ПРОПУСКНАЯ СПОСОБНОСТЬ, Гбит/с',P.bits/P.Tcu/1e9,P.bits/P.Tph/1e9,0],['РЕАЛЬНОЕ ВРЕМЯ, мс',P.Tcu*1e3,P.Tph*1e3,2],['ТЕПЛО НА КОРПУСЕ Q, мДж',P.Qcu,P.Qph,2],['ПИК ТЕМПЕРАТУРЫ, °C',tc,P.TphPk,1]];let h='';
+ rows.forEach((r,i)=>{const y=i*72,mx=Math.max(r[1],r[2]),wc=Math.max(5,r[1]/mx*bw),wp=Math.max(5,r[2]/mx*bw);h+=`<text x="0" y="${y+14}" font-size="11" letter-spacing="1.2" fill="#8A94A6" font-family="ui-monospace,monospace">${r[0]}</text><rect class="bx" style="--d:${i*2}" x="0" y="${y+22}" width="${wc}" height="16" rx="4" fill="#FF3B30"/><text x="${wc+6}" y="${y+34}" font-size="12" fill="#FF3B30" font-family="ui-monospace,monospace">${r[1].toFixed(r[3])}</text><rect class="bx" style="--d:${i*2+1}" x="0" y="${y+42}" width="${wp}" height="16" rx="4" fill="#00F0FF"/><text x="${wp+6}" y="${y+54}" font-size="12" fill="#00F0FF" font-family="ui-monospace,monospace">${r[2].toFixed(r[3])}</text>`});
+ $('csv').innerHTML=h;$('vd').innerHTML=`Фотонная шина быстрее в ${k}× и греет корпус в ${m}× меньше<br><span style="color:#00F0FF;font-weight:600;font-size:.85rem">Энергия/бит: ${(MP.Ebc*1e12).toFixed(1)} → ${(MP.Ebp*1e12).toFixed(1)} пДж · Cu: пик ${tc.toFixed(0)}°C, f ↓ ${((1-fcu(tc)/fcu(36))*100).toFixed(0)}%<br>Задержка 1-го бита близка: t_E=${(tE(36)*1e9).toFixed(2)} нс vs t_g=${(MP.tg*1e9).toFixed(2)} нс — выигрыш в ширине полосы и энергии</span>`}
+function eqText(){const f1=n=>n.toFixed(1);return `<b style="color:#FF3B30">МЕДЬ · распределённая RC-линия, L=50 мм, сечение 5×2 мкм</b>
+(1) ρ(T)=ρ₂₀·[1+α(T−20°C)]     ρ₂₀=1.68·10⁻⁸ Ом·м, α=3.93·10⁻³ K⁻¹
+(2) R(T)=ρ(T)·L/(w·h)           R(36°C)=${f1(Rcu(36))} Ом
+(3) C=c·L=0.2 пФ/мм·50 мм=${(MP.C*1e12).toFixed(0)} пФ
+(4) t_E(T)=0.38·R(T)·C          (Элмор, 50%) = ${(tE(36)*1e9).toFixed(3)} нс
+(5) f_Cu(T)=min{ f_clk ; 1/(2·t_E(T)) }  ⇒ T↑ ⇒ ρ↑ ⇒ f↓ (троттлинг)
+(6) E_бит=a·C·V²=0.5·10пФ·0.64=${(MP.Ebc*1e12).toFixed(1)} пДж;  I_ср=a·C·V·f
+(7) P_Cu=N·f_Cu(T)·E_бит;  Q_Cu=∫P_Cu dt;  B_Cu=N·f_Cu(T)
+<b style="color:#00F0FF">ФОТОНИКА · WDM + PAM, волновод SiN/SiO₂</b>
+(8) b=N_λ·log₂M=2·log₂4=${MP.b} бит/симв;  B_Ph=N·b·f_сим=${(MP.N*MP.b*MP.fclk/1e9).toFixed(0)} Гбит/с
+(9) t_g=n_g·L/c=2.0·50мм/c=${(MP.tg*1e9).toFixed(2)} нс
+(10) IL=7.0 дБ;  P_rx=P_tx·10^(−IL/10)=${(10*Math.log10(MP.Prx/1e-3)).toFixed(1)} дБм
+(11) Q=OMA/(6σ), OMA=2R·P_rx(ER−1)/(ER+1), σ=i_n√(0.7f);  Q=${MP.Qf.toFixed(0)}
+(12) Шеннон: b ≤ log₂(1+SNR)=${MP.shan.toFixed(1)} бит  ✓ ;  BER≈(3/8)erfc(Q/√2)≪10⁻¹²
+(13) E_бит,Ph=E_лаз+E_мод+E_пр=0.50+0.15+0.15=${(MP.Ebp*1e12).toFixed(1)} пДж (на корпусе ${(MP.Eon*1e12).toFixed(2)})
+<b style="color:#F59E0B">ТЕПЛО · C_th·dT/dt_th=P(T)−(T−T₀)/R_th ,  t_th=K_th·t</b>
+R_th: Cu 220 К/Вт, Ph 10 К/Вт;  C_th=52 мДж/К;  T₀=36°C;  K_th=1500
+<span style="color:#8A94A6">K_th — тепловое ускорение: за миллисекунды реальный нагрев мал, модель показывает режим непрерывной нагрузки.</span>`}
+$('eqov').innerHTML='<pre style="white-space:pre-wrap;font:inherit">'+eqText()+'</pre>';$('eqb').onclick=()=>$('pan').classList.toggle('eqon');
+function setPk(){$('pk').textContent=(mb==1024?'1 ГБ (1024 МБ)':mb+' МБ')+' = '+fmt(PKT[mb],0)+' пакетов × 64 бит'}
+function simReset(){cancelAnimationFrame(sm.raf);clearTimeout(sm.to);sm.run=false;PHY=null;$('zone').classList.remove('done');tele(ZS);drawSim(null)}
+function simStart(){simReset();PHY=physics();sm.run=true;sm.t0=performance.now();sm.raf=requestAnimationFrame(simLoop)}
+function simLoop(now){if(!sm.run)return;const tau=(now-sm.t0)/1000,D=PHY.Dc,s=stateAt(Math.min(tau,D));tele(s);drawSim(s);if(tau>=D){sm.run=false;const P=PHY;sm.to=setTimeout(()=>{chartOf(P);$('zone').classList.add('done')},500)}else sm.raf=requestAnimationFrame(simLoop)}
+function selG(cls,fn){document.querySelectorAll('.'+cls).forEach(b=>b.onclick=()=>{document.querySelectorAll('.'+cls).forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b);simReset()})}
+selG('sl',b=>{slowS=+b.dataset.s});selG('sz',b=>{mb=+b.dataset.mb;setPk()});$('go').onclick=simStart;$('rs').onclick=simReset;setPk();
+function chA(){const x0=28,x1=348,L=v=>x0+(Math.log10(v)-5)/5.7*(x1-x0);let s='';
+ ['$100k','$1M','$10M','$100M','$1B','$10B'].forEach((l,i)=>{const x=L(Math.pow(10,i+5));s+=`<line x1="${x}" y1="8" x2="${x}" y2="142" stroke="#fff" stroke-opacity=".13" stroke-dasharray="2 3"/><text x="${x}" y="158" text-anchor="middle" font-size="9" fill="#8A94A6">${l}</text>`});
+ s+=`<line x1="${x0}" y1="142" x2="${x1}" y2="142" stroke="#8A94A6"/>`;
+ s+=`<rect class="bb" x="${x0}" y="14" width="${L(22e9)-x0}" height="30" rx="4" fill="#F59E0B"/><text x="18" y="34" font-size="12" font-weight="800" fill="#1a1204">TAM · <tspan data-to="22" data-pre="$" data-suf=" млрд">$22 млрд</tspan></text>`;
+ s+=`<rect class="bb" x="${x0}" y="56" width="${L(3.8e9)-x0}" height="30" rx="4" fill="#3B82F6"/><text x="18" y="76" font-size="12" font-weight="800" fill="#fff">SAM · <tspan data-to="3.8" data-dec="1" data-pre="$" data-suf=" млрд">$3,8 млрд</tspan></text>`;
+ s+=`<rect class="bb" x="${x0}" y="98" width="${L(1.8e5)-x0}" height="30" rx="4" fill="#fff"/><text x="${L(1.8e5)+7}" y="118" font-size="12" font-weight="800" fill="#fff">SOM · <tspan data-to="180000" data-pre="$">$180 000</tspan></text>`;return s}
+function chB(){const X0=40,X1=350,Y0=22,Y1=140,ym=1.5e6,tx=t=>X0+t/36*(X1-X0),ty=v=>Y1-v/ym*(Y1-Y0),A=t=>80/(1+Math.exp(-.14*(t-30)))*1500*12;let s='';
+ [0,.5,1,1.5].forEach(v=>{const y=ty(v*1e6);s+=`<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" stroke="#fff" stroke-opacity=".12"/><text x="${X0-5}" y="${y+3}" text-anchor="end" font-size="9" fill="#8A94A6">${v?'$'+v.toFixed(1).replace('.',',')+'M':'0'}</text>`});
+ for(let t=0;t<=36;t+=6)s+=`<text x="${tx(t)}" y="155" text-anchor="middle" font-size="9" fill="#8A94A6">${t}</text>`;s+=`<text x="${X1}" y="167" text-anchor="end" font-size="8.5" fill="#8A94A6">месяцы · ARR, $</text>`;
+ let up='',lo='';for(let t=0;t<=36;t++)up+=(t?'L':'M')+tx(t).toFixed(1)+' '+ty(A(t)*1.25).toFixed(1);for(let t=36;t>=0;t--)lo+='L'+tx(t).toFixed(1)+' '+ty(A(t)*.75).toFixed(1);
+ s+=`<path d="${up}${lo}Z" fill="#3B82F6" fill-opacity=".2"/>`;
+ [[6,'Lumerical'],[12,'MPW'],[24,'Лицензия']].forEach(m=>{s+=`<line x1="${tx(m[0])}" y1="${Y0-4}" x2="${tx(m[0])}" y2="${Y1}" stroke="#F59E0B" stroke-opacity=".6" stroke-dasharray="3 3"/><text x="${tx(m[0])}" y="${Y0-8}" text-anchor="middle" font-size="8.5" fill="#F59E0B">${m[1]}</text>`});
+ let ln='';for(let t=0;t<=36;t+=.5)ln+=(t?'L':'M')+tx(t).toFixed(1)+' '+ty(A(t)).toFixed(1);s+=`<path class="ln" d="${ln}" fill="none" stroke="#60a5fa" stroke-width="2.4"/>`;
+ let a=0,b=36;for(let i=0;i<40;i++){const m=(a+b)/2;if(A(m)<180000)a=m;else b=m}const ts=(a+b)/2;s+=`<circle cx="${tx(ts)}" cy="${ty(180000)}" r="4" fill="#fff"/><text x="${tx(ts)-7}" y="${ty(180000)-8}" text-anchor="end" font-size="9.5" font-weight="800" fill="#fff">SOM $180k · ${ts.toFixed(0)} мес</text>`;return s}
+function chC(){const X0=14,Y1=124,Y0=30,ym=3.5e6;let s='';[0,1,2,3].forEach(v=>{const y=Y1-v*1e6/ym*(Y1-Y0);s+=`<line x1="${X0}" y1="${y}" x2="350" y2="${y}" stroke="#fff" stroke-opacity=".12"/><text x="350" y="${y-3}" text-anchor="end" font-size="8.5" fill="#8A94A6">${v?'$'+v+'M':'0'}</text>`});
+ [.1,.25,.45].forEach((e,i)=>{const S=7.008e6*e,h=S/ym*(Y1-Y0),x=40+i*95,d=30000/(S/365);s+=`<rect class="bv" x="${x}" y="${Y1-h}" width="56" height="${h}" rx="4" fill="#10B981" fill-opacity="${.55+i*.2}"/><text x="${x+28}" y="${Y1-h-5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#34D399">$${(S/1e6).toFixed(2).replace('.',',')}M</text><text x="${x+28}" y="${Y1+13}" text-anchor="middle" font-size="9.5" fill="#cbd5e1">η = ${Math.round(e*100)}%</text><text x="${x+28}" y="${Y1+26}" text-anchor="middle" font-size="8.5" fill="#F59E0B">окуп. ${d<5?d.toFixed(1).replace('.',','):Math.round(d)} сут</text>`});
+ s+=`<line x1="${X0}" y1="${Y1}" x2="350" y2="${Y1}" stroke="#8A94A6"/><text x="${X0}" y="12" font-size="9" fill="#8A94A6">экономия за год, $</text>`;return s}
+// slide 6: atom + photon impact
+const ic=$('ic'),ix=ic.getContext('2d');let ist='idle',phx=0,trl=[],flash=0,shake=0,bt=0,parts=[],rings=[],itm=0,ilast=0;
+function irs(){const r=ic.getBoundingClientRect();if(r.width){ic.width=r.width;ic.height=r.height}}
+addEventListener('resize',rsz);rsz();
+function startImp(){stopImp();irs();itm=setTimeout(fire,800)}
+function stopImp(){clearTimeout(itm);ist='idle';SL[5].classList.remove('boom');parts=[];rings=[];trl=[];flash=0}
+function fire(){stopImp();ist='fly';phx=-40}
+ic.onclick=e=>{const r=ic.getBoundingClientRect();if(Math.hypot(e.clientX-r.left-ic.width/2,e.clientY-r.top-ic.height*.56)<150)fire()};$('imp').onclick=fire;
+function dot(x,y,r,c){const g=ix.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,'#fff');g.addColorStop(.25,c);g.addColorStop(1,c+'00');ix.fillStyle=g;ix.beginPath();ix.arc(x,y,r*3,0,7);ix.fill()}
+function impLoop(now){const dt=Math.min(.05,(now-ilast)/1000||.016);ilast=now;
+ if(cur==5&&ic.width){ix.clearRect(0,0,ic.width,ic.height);const t=now/1000,cx=ic.width*.5,cy=ic.height*.56,sc=Math.min(ic.width/1700,ic.height/880);ix.globalCompositeOperation='lighter';
+  if(ist=='boom'){bt+=dt;const al=Math.min(1,bt/1.3);document.querySelectorAll('.s6 .k').forEach((k,i)=>{const r=k.getBoundingClientRect(),cr=ic.getBoundingClientRect(),X=r.left+r.width/2-cr.left,Y=r.top+r.height/2-cr.top,col=['#F59E0B','#10B981','#3B82F6','#EC4899'][i],g=ix.createLinearGradient(cx,cy,X,Y);g.addColorStop(0,col);g.addColorStop(1,col+'33');ix.strokeStyle=g;ix.globalAlpha=al*.8;ix.lineWidth=1.6;ix.beginPath();ix.moveTo(cx,cy);ix.lineTo(cx+(X-cx)*al,cy+(Y-cy)*al);ix.stroke();const p=(t*.45+i*.25)%1;ix.globalAlpha=al;dot(cx+(X-cx)*p*al,cy+(Y-cy)*p*al,3.5*sc,col)});ix.globalAlpha=1}
+  const sh=shake*7*(Math.random()-.5);shake=Math.max(0,shake-dt*1.3);
+  for(let o=0;o<3;o++){const rx=165*sc,ry=rx*(.3+.12*Math.sin(t*.6+o*1.7));ix.save();ix.translate(cx+sh,cy+sh*.7);ix.rotate(o*Math.PI/3+t*.22);ix.lineWidth=1.3;ix.strokeStyle='rgba(192,132,252,.5)';ix.beginPath();ix.ellipse(0,0,rx,ry,0,0,6.3);ix.stroke();const a=t*(1.7+o*.45)+o*2.1;dot(Math.cos(a)*rx,Math.sin(a)*ry,5*sc,'#00F0FF');ix.restore()}
+  const pl=1+.07*Math.sin(t*5)+flash*.4;for(let i=0;i<9;i++){const a=i*2.4+t*.8,r=(i?1:0)*13*sc*(.6+.4*((i*7)%3)/2);dot(cx+Math.cos(a)*r,cy+Math.sin(a*1.3)*r,8*sc*pl,i%2?'#F59E0B':'#EC4899')}
+  if(ist=='fly'){phx+=1500*dt;trl.push([phx,cy]);if(trl.length>34)trl.shift();for(let i=1;i<trl.length;i++){const a=i/trl.length;ix.strokeStyle=`hsla(${185+a*100},100%,65%,${a})`;ix.lineWidth=7*sc*a;ix.lineCap='round';ix.beginPath();ix.moveTo(trl[i-1][0],trl[i-1][1]);ix.lineTo(trl[i][0],trl[i][1]);ix.stroke()}dot(phx,cy,9*sc,'#00F0FF');
+   if(phx>=cx-22*sc){ist='boom';bt=0;flash=1;shake=1.6;trl=[];rings=[0,.12,.26].map(d=>({r:-d*600,a:1}));parts=Array.from({length:90},(_,i)=>{const a=Math.random()*6.28,v=(180+Math.random()*820)*sc;return{x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:['#00F0FF','#F59E0B','#C084FC','#EC4899'][i%4]}});SL[5].classList.add('boom')}}
+  if(flash>0){const g=ix.createRadialGradient(cx,cy,0,cx,cy,520*sc*(1.3-flash*.6));g.addColorStop(0,`rgba(255,255,255,${flash})`);g.addColorStop(.3,`rgba(192,132,252,${flash*.5})`);g.addColorStop(1,'rgba(192,132,252,0)');ix.fillStyle=g;ix.beginPath();ix.arc(cx,cy,520*sc,0,7);ix.fill();flash=Math.max(0,flash-dt*1.4)}
+  rings.forEach((r,i)=>{r.r+=760*sc*dt;r.a=Math.max(0,1-r.r/(900*sc));if(r.r>0){ix.strokeStyle=['#00F0FF','#F59E0B','#C084FC'][i]+Math.floor(r.a*255).toString(16).padStart(2,'0');ix.lineWidth=3*sc*(1+r.a);ix.beginPath();ix.arc(cx,cy,r.r,0,7);ix.stroke()}});
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.l-=dt*.55;if(p.l>0){ix.globalAlpha=p.l;dot(p.x,p.y,3*sc,p.c)}});ix.globalAlpha=1;parts=parts.filter(p=>p.l>0);ix.globalCompositeOperation='source-over'}
+ requestAnimationFrame(impLoop)}
+$('rep').onclick=()=>{go(3);simReset();setTimeout(simStart,700)};$('home').onclick=()=>go(0);let wl2=false;addEventListener('wheel',e=>{if(wl2||Math.abs(e.deltaY)<20)return;wl2=true;go(cur+(e.deltaY>0?1:-1));setTimeout(()=>wl2=false,600)},{passive:true});
+$('chA').innerHTML=chA();$('chB').innerHTML=chB();$('chC').innerHTML=chC();SL.forEach((s,i)=>{const d=document.createElement('div');d.className='gn';d.textContent='0'+(i+1);s.appendChild(d)});[['#10B981','28vh','6vh'],['#00F0FF','20vh','40vh']].forEach(a=>{const r=document.createElement('div');r.className='ribn';r.style.cssText=`background:linear-gradient(90deg,transparent,${a[0]},transparent);top:${a[2]};animation-delay:${a[1]=='20vh'?'-5s':'0s'}`;SL[6].appendChild(r)});requestAnimationFrame(bgLoop);requestAnimationFrame(impLoop);simReset();go(0);
+</script></body></html>
